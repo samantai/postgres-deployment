@@ -1,53 +1,61 @@
-apiVersion appsv1
-kind Deployment
-metadata
-  name postgres
-  namespace default
-spec
-  replicas 1
-  selector
-    matchLabels
-      app postgres
-  template
-    metadata
-      labels
-        app postgres
-    spec
-      containers
-      - name postgres
-        image postgres16
-        ports
-        - containerPort 5432
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: default
 
-        env
-        - name POSTGRES_DB
-          value appdb
+spec:
+  replicas: 1
 
-        - name POSTGRES_USER
-          value appuser
+  selector:
+    matchLabels:
+      app: postgres
 
-        - name POSTGRES_PASSWORD
-          value StrongPassword123
+  template:
+    metadata:
+      labels:
+        app: postgres
 
-        volumeMounts
-        - name postgres-storage
-          mountPath varlibpostgresqldata
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
 
-      volumes
-      - name postgres-storage
-        emptyDir {}
+          ports:
+            - containerPort: 5432
+
+          env:
+            - name: POSTGRES_DB
+              value: "appdb"
+
+            - name: POSTGRES_USER
+              value: "appuser"
+
+            - name: POSTGRES_PASSWORD
+              value: "StrongPassword123"
+
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+
+      volumes:
+        - name: postgres-storage
+          emptyDir: {}
+
 ---
-apiVersion v1
-kind Service
-metadata
-  name postgres-service
-spec
-  selector
-    app postgres
+apiVersion: v1
+kind: Service
 
-  ports
-    - protocol TCP
-      port 5432
-      targetPort 5432
+metadata:
+  name: postgres-service
 
-  type ClusterIP
+spec:
+  selector:
+    app: postgres
+
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+
+  type: ClusterIP
